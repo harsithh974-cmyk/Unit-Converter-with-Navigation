@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand Blues & Cyans -->
+    <color name="brand_blue_dark">#0D47A1</color>
+    <color name="brand_blue">#1565C0</color>
+    <color name="brand_blue_light">#1E88E5</color>
+    <color name="brand_cyan">#00BCD4</color>
+    <color name="brand_cyan_dark">#0097A7</color>
+    <color name="brand_cyan_light">#4DD0E1</color>
+
+    <!-- Surfaces & Tints -->
+    <color name="white">#FFFFFF</color>
+    <color name="surface_background">#F4F8FE</color>
+    <color name="surface_ice_blue">#E8F2FF</color>
+    <color name="surface_ice_cyan">#E0F7FA</color>
+    <color name="card_border">#D5E5F8</color>
+    <color name="divider_subtle">#E4EEF9</color>
+
+    <!-- Typography -->
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="text_muted">#74879E</color>
+    <color name="text_on_brand">#FFFFFF</color>
+    <color name="text_on_brand_muted">#DCEEFF</color>
+
+    <!-- Semantic -->
+    <color name="status_error">#D32F2F</color>
+    <color name="status_error_bg">#FFEBEE</color>
+    <color name="star_gold">#FFB300</color>
+</resources>

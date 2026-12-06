@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ConvertX – Smart Unit Converter</string>
+    <string name="app_short_name">ConvertX</string>
+    <string name="app_tagline">Smart, precise unit conversions</string>
+
+    <!-- Home Dashboard -->
+    <string name="search_units_hint">Search units (e.g. Meter, Mile, Celsius, Gallon)…</string>
+    <string name="section_primary_converters">Core Converters</string>
+    <string name="section_quick_tools">Tools &amp; Workspace</string>
+    <string name="section_recent_history">Recent Conversions</string>
+    <string name="view_all">View all</string>
+
+    <string name="cat_length">Length</string>
+    <string name="cat_length_sub">m, km, cm, mm, mi, ft</string>
+    <string name="cat_weight">Weight</string>
+    <string name="cat_weight_sub">kg, g, mg, lb</string>
+    <string name="cat_temperature">Temperature</string>
+    <string name="cat_temperature_sub">°C, °F, K</string>
+    <string name="cat_other">Other Converters</string>
+    <string name="cat_other_sub">Area, Volume &amp; Speed</string>
+
+    <string name="cat_area">Area</string>
+    <string name="cat_area_sub">m², km², cm², ft², ac, ha</string>
+    <string name="cat_volume">Volume</string>
+    <string name="cat_volume_sub">L, mL, m³, gal, cup, fl oz</string>
+    <string name="cat_speed">Speed</string>
+    <string name="cat_speed_sub">m/s, km/h, mph, kn, ft/s</string>
+
+    <!-- Converter Screens -->
+    <string name="label_enter_value">Enter Value</string>
+    <string name="hint_enter_value">0.00</string>
+    <string name="label_from_unit">From Unit</string>
+    <string name="label_to_unit">To Unit</string>
+    <string name="label_converted_result">Converted Result</string>
+    <string name="btn_swap">Swap Units</string>
+    <string name="btn_copy">Copy</string>
+    <string name="btn_save_history">Save to History</string>
+    <string name="btn_clear">Clear</string>
+    <string name="msg_copied">Copied result to clipboard</string>
+    <string name="msg_saved_history">Saved to conversion history</string>
+    <string name="msg_favorite_added">Added to favorites</string>
+    <string name="msg_favorite_removed">Removed from favorites</string>
+    <string name="label_quick_presets">Quick Presets</string>
+    <string name="filter_units_hint">Filter units in this category…</string>
+
+    <!-- Favorites -->
+    <string name="title_favorites">Favorites</string>
+    <string name="subtitle_favorites">Your pinned unit pairs</string>
+    <string name="empty_favorites_title">No Favorite Pairs Yet</string>
+    <string name="empty_favorites_desc">Tap the star icon inside any converter screen to pin frequent unit pairs here.</string>
+
+    <!-- History -->
+    <string name="title_history">History</string>
+    <string name="subtitle_history">Saved in local storage</string>
+    <string name="empty_history_title">No Conversion History</string>
+    <string name="empty_history_desc">Your calculated conversions will appear here automatically or when saved.</string>
+    <string name="action_clear_all">Clear All</string>
+
+    <!-- Settings -->
+    <string name="title_settings">Settings</string>
+    <string name="subtitle_settings">Preferences &amp; precision</string>
+    <string name="setting_precision_title">Decimal Precision</string>
+    <string name="setting_precision_desc">Maximum decimal places shown in results</string>
+    <string name="setting_autosave_title">Auto-Save History</string>
+    <string name="setting_autosave_desc">Automatically save completed conversions to history</string>
+    <string name="setting_animate_title">Animated Result Display</string>
+    <string name="setting_animate_desc">Smoothly animate result transitions when values change</string>
+    <string name="setting_clear_history">Clear Conversion History</string>
+    <string name="setting_clear_favorites">Clear Saved Favorites</string>
+    <string name="about_title">About ConvertX</string>
+    <string name="about_desc">ConvertX v1.0.0 — Precision Android unit converter built with Java, XML, and SharedPreferences.</string>
+
+    <!-- Other Converters -->
+    <string name="title_other_converters">Other Converters</string>
+    <string name="subtitle_other_converters">Area, Volume, and Speed</string>
+    <string name="search_other_units_hint">Search Area, Volume, or Speed units…</string>
+</resources>

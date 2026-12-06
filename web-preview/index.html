@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConvertX – Smart Unit Converter</title>
+  <style>
+    :root {
+      --blue-dark: #0D47A1;
+      --blue: #1565C0;
+      --blue-light: #1E88E5;
+      --cyan: #00BCD4;
+      --cyan-dark: #0097A7;
+      --bg: #F4F8FE;
+      --ice-blue: #E8F2FF;
+      --ice-cyan: #E0F7FA;
+      --border: #D5E5F8;
+      --text: #0F172A;
+      --text-sec: #475569;
+      --muted: #74879E;
+      --gold: #FFB300;
+      --err: #D32F2F;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: linear-gradient(135deg, #e7f0fd 0%, #e0f7fa 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 12px;
+      color: var(--text);
+    }
+    .phone-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 780px;
+      background: var(--bg);
+      border-radius: 30px;
+      box-shadow: 0 24px 60px rgba(13, 71, 161, 0.22);
+      border: 1px solid #c9ddf8;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue) 55%, var(--cyan-dark) 100%);
+      color: #fff;
+      padding: 20px 18px 22px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+    }
+    .hero-top { display: flex; align-items: center; gap: 10px; }
+    .hero-title-wrap { flex: 1; }
+    .hero-title { font-size: 22px; font-weight: 800; letter-spacing: 0.2px; }
+    .hero-sub { font-size: 12.5px; color: #DCEEFF; margin-top: 2px; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.14); color: #fff; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 17px; transition: background 0.15s, transform 0.15s;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.24); }
+    .icon-btn:active { transform: scale(0.94); }
+    .search-box {
+      margin-top: 14px;
+      background: #fff;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      height: 46px;
+      border: 1px solid var(--border);
+    }
+    .search-box input {
+      border: none; outline: none; flex: 1; font-size: 13.5px; color: var(--text); margin-left: 8px;
+      background: transparent;
+    }
+    .clear-x { border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px; }
+    .content { padding: 18px; flex: 1; overflow-y: auto; animation: slideIn 0.2s ease-out; }
+    @keyframes slideIn { from { opacity: 0.65; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
+
+    .section-title { font-size: 16px; font-weight: 700; margin: 14px 0 10px; display: flex; justify-content: space-between; align-items: center; }
+    .section-title:first-child { margin-top: 0; }
+    .link-btn { color: var(--blue); font-size: 13px; font-weight: 700; background: none; border: none; cursor: pointer; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 3px 10px rgba(21, 101, 192, 0.06);
+      transition: transform 0.14s, box-shadow 0.14s;
+    }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(21, 101, 192, 0.12); }
+
+    .circle-icon {
+      width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 700;
+    }
+    .circle-blue { background: var(--ice-blue); color: var(--blue); }
+    .circle-cyan { background: var(--ice-cyan); color: var(--cyan-dark); }
+
+    .cat-name { font-size: 15.5px; font-weight: 700; margin-top: 12px; }
+    .cat-sub { font-size: 11.5px; color: var(--text-sec); margin-top: 3px; }
+
+    .tool-card { text-align: center; padding: 12px 8px; }
+    .tool-icon { font-size: 22px; }
+    .tool-label { font-size: 13px; font-weight: 700; margin-top: 6px; }
+    .tool-meta { font-size: 11px; color: var(--blue); margin-top: 2px; }
+
+    .apk-banner {
+      margin-top: 14px;
+      background: linear-gradient(135deg, var(--ice-blue), var(--ice-cyan));
+      border: 1px solid #b9dbfb;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .apk-btn {
+      background: var(--blue);
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .apk-btn:hover { background: var(--blue-dark); }
+
+    /* Converter Controls */
+    .input-row {
+      margin-top: 8px; background: #fff; border: 1.3px solid var(--border); border-radius: 14px;
+      height: 56px; display: flex; align-items: center; padding: 0 14px;
+    }
+    .input-row input {
+      border: none; outline: none; flex: 1; font-size: 24px; font-weight: 700; color: var(--text); width: 100%;
+    }
+    .badge {
+      background: var(--ice-cyan); color: var(--cyan-dark); font-size: 12px; font-weight: 800;
+      padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+    }
+    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .preset-chip {
+      height: 33px; border-radius: 999px; background: var(--ice-blue); color: var(--blue);
+      border: none; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .preset-chip:hover { background: #d2e6ff; }
+
+    .field-label { font-size: 12px; font-weight: 700; color: var(--text-sec); margin-bottom: 6px; display: block; }
+    .select-wrap {
+      background: var(--ice-blue); border: 1px solid #BBD7FA; border-radius: 14px; padding: 0 12px; height: 48px;
+      display: flex; align-items: center;
+    }
+    .select-wrap select {
+      width: 100%; border: none; background: transparent; outline: none; font-size: 14.5px; font-weight: 700; color: var(--text); cursor: pointer;
+    }
+    .swap-row { display: flex; align-items: center; margin: 10px 0; gap: 10px; }
+    .line { flex: 1; height: 1px; background: #E4EEF9; }
+    .swap-btn {
+      width: 44px; height: 44px; border-radius: 50%; border: none; color: #fff; cursor: pointer;
+      background: linear-gradient(135deg, var(--blue), var(--cyan)); font-size: 18px;
+      box-shadow: 0 4px 12px rgba(0, 188, 212, 0.35); transition: transform 0.25s ease;
+    }
+
+    .result-card {
+      margin-top: 14px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 10px 26px rgba(21, 101, 192, 0.25);
+    }
+    .result-value {
+      font-size: 34px; font-weight: 800; margin-top: 8px; word-break: break-word;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .result-value.pop { transform: scale(1.03); }
+    .formula { font-size: 12.5px; color: #DCEEFF; margin-top: 6px; }
+    .err-banner {
+      margin-top: 10px; background: #fff; color: var(--err); border-radius: 12px;
+      padding: 9px 12px; font-size: 12.5px; font-weight: 700;
+    }
+    .actions-row { display: flex; gap: 10px; margin-top: 14px; }
+    .btn-outline-white {
+      flex: 1; height: 42px; border-radius: 12px; border: 1.5px solid #fff; background: transparent;
+      color: #fff; font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .btn-solid-white {
+      flex: 1; height: 42px; border-radius: 12px; border: none; background: #fff;
+      color: var(--blue); font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+
+    .list-item {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      padding: 13px 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px;
+    }
+    .list-item.clickable { cursor: pointer; }
+    .list-main { flex: 1; }
+    .list-title { font-size: 15px; font-weight: 700; margin-top: 5px; }
+    .list-sub { font-size: 12px; color: var(--text-sec); margin-top: 2px; }
+    .mini-btn {
+      border: none; background: var(--ice-blue); color: var(--blue); border-radius: 10px;
+      padding: 7px 10px; cursor: pointer; font-size: 12px; font-weight: 700;
+    }
+    .mini-btn.del { background: #FFEBEE; color: var(--err); }
+
+    .radio-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+    .radio-pill {
+      border: 1.5px solid var(--border); background: #fff; border-radius: 12px; padding: 9px 4px;
+      text-align: center; font-size: 13px; font-weight: 700; cursor: pointer; color: var(--text);
+    }
+    .radio-pill.active { border-color: var(--blue); background: var(--ice-blue); color: var(--blue); }
+
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
+    .toast {
+      position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #0F172A; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+      z-index: 20; white-space: nowrap;
+    }
+    .toast.show { opacity: 0.95; }
+    .empty-state { text-align: center; padding: 48px 24px; color: var(--text-sec); }
+    .empty-state .big { font-size: 42px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="phone-shell">
+    <div id="app"></div>
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script>
+    const CATEGORIES = {
+      LENGTH: {
+        name: "Length", sub: "m, km, cm, mm, mi, ft",
+        units: [
+          { id: "m", name: "Meter", symbol: "m", factor: 1 },
+          { id: "km", name: "Kilometer", symbol: "km", factor: 1000 },
+          { id: "cm", name: "Centimeter", symbol: "cm", factor: 0.01 },
+          { id: "mm", name: "Millimeter", symbol: "mm", factor: 0.001 },
+          { id: "mi", name: "Mile", symbol: "mi", factor: 1609.344 },
+          { id: "ft", name: "Foot", symbol: "ft", factor: 0.3048 }
+        ]
+      },
+      WEIGHT: {
+        name: "Weight", sub: "kg, g, mg, lb",
+        units: [
+          { id: "kg", name: "Kilogram", symbol: "kg", factor: 1 },
+          { id: "g", name: "Gram", symbol: "g", factor: 0.001 },
+          { id: "mg", name: "Milligram", symbol: "mg", factor: 0.000001 },
+          { id: "lb", name: "Pound", symbol: "lb", factor: 0.45359237 }
+        ]
+      },
+      TEMPERATURE: {
+        name: "Temperature", sub: "°C, °F, K",
+        units: [
+          { id: "c", name: "Celsius", symbol: "°C", factor: 1 },
+          { id: "f", name: "Fahrenheit", symbol: "°F", factor: 1 },
+          { id: "k", name: "Kelvin", symbol: "K", factor: 1 }
+        ]
+      },
+      AREA: {
+        name: "Area", sub: "m², km², cm², ft², ac, ha",
+        units: [
+          { id: "sqm", name: "Square Meter", symbol: "m²", factor: 1 },
+          { id: "sqkm", name: "Square Kilometer", symbol: "km²", factor: 1000000 },
+          { id: "sqcm", name: "Square Centimeter", symbol: "cm²", factor: 0.0001 },
+          { id: "sqft", name: "Square Foot", symbol: "ft²", factor: 0.09290304 },
+          { id: "acre", name: "Acre", symbol: "ac", factor: 4046.8564224 },
+          { id: "hectare", name: "Hectare", symbol: "ha", factor: 10000 }
+        ]
+      },
+      VOLUME: {
+        name: "Volume", sub: "L, mL, m³, gal, cup, fl oz",
+        units: [
+          { id: "l", name: "Liter", symbol: "L", factor: 1 },
+          { id: "ml", name: "Milliliter", symbol: "mL", factor: 0.001 },
+          { id: "cum", name: "Cubic Meter", symbol: "m³", factor: 1000 },
+          { id: "gal", name: "US Gallon", symbol: "gal", factor: 3.785411784 },
+          { id: "cup", name: "US Cup", symbol: "cup", factor: 0.2365882365 },
+          { id: "floz", name: "US Fluid Ounce", symbol: "fl oz", factor: 0.0295735295625 }
+        ]
+      },
+      SPEED: {
+        name: "Speed", sub: "m/s, km/h, mph, kn, ft/s",
+        units: [
+          { id: "mps", name: "Meter per Second", symbol: "m/s", factor: 1 },
+          { id: "kmh", name: "Kilometer per Hour", symbol: "km/h", factor: 1 / 3.6 },
+          { id: "mph", name: "Mile per Hour", symbol: "mph", factor: 0.44704 },
+          { id: "knot", name: "Knot", symbol: "kn", factor: 1852 / 3600 },
+          { id: "fps", name: "Foot per Second", symbol: "ft/s", factor: 0.3048 }
+        ]
+      }
+    };
+
+    const Store = {
+      getSettings() {
+        return JSON.parse(localStorage.getItem("convertx_settings") || '{"precision":4,"autoSave":true,"animate":true}');
+      },
+      saveSettings(s) { localStorage.setItem("convertx_settings", JSON.stringify(s)); },
+      getHistory() { return JSON.parse(localStorage.getItem("convertx_history") || "[]"); },
+      saveHistory(list) { localStorage.setItem("convertx_history", JSON.stringify(list.slice(0, 100))); },
+      addHistory(entry) {
+        const list = this.getHistory();
+        if (list[0] && list[0].cat === entry.cat && list[0].fromId === entry.fromId && list[0].toId === entry.toId && list[0].input === entry.input && list[0].result === entry.result) return;
+        list.unshift({ ...entry, id: Date.now() + "-" + Math.random().toString(16).slice(2), ts: Date.now() });
+        this.saveHistory(list);
+      },
+      getFavorites() { return JSON.parse(localStorage.getItem("convertx_favorites") || "[]"); },
+      saveFavorites(list) { localStorage.setItem("convertx_favorites", JSON.stringify(list)); },
+      isFavorite(cat, fromId, toId) {
+        return this.getFavorites().some(f => f.cat === cat && f.fromId === fromId && f.toId === toId);
+      },
+      toggleFavorite(cat, fromU, toU) {
+        const list = this.getFavorites();
+        const idx = list.findIndex(f => f.cat === cat && f.fromId === fromU.id && f.toId === toU.id);
+        if (idx >= 0) { list.splice(idx, 1); this.saveFavorites(list); return false; }
+        list.unshift({ cat, fromId: fromU.id, toId: toU.id, fromName: fromU.name, fromSym: fromU.symbol, toName: toU.name, toSym: toU.symbol });
+        this.saveFavorites(list);
+        return true;
+      }
+    };
+
+    function formatNumber(val, precision) {
+      if (Math.abs(val) < 1e-12) return "0";
+      const abs = Math.abs(val);
+      if (abs >= 1e12 || abs < 1e-7) return val.toExponential(4).replace(/\.?0+e/, "e");
+      const factor = Math.pow(10, precision);
+      const rounded = Math.round((val + Number.EPSILON) * factor) / factor;
+      return rounded.toLocaleString("en-US", { maximumFractionDigits: precision });
+    }
+
+    function convertNumeric(cat, fromId, toId, v) {
+      if (fromId === toId) return v;
+      if (cat === "TEMPERATURE") {
+        let c = fromId === "c" ? v : (fromId === "f" ? (v - 32) * 5 / 9 : v - 273.15);
+        return toId === "c" ? c : (toId === "f" ? c * 9 / 5 + 32 : c + 273.15);
+      }
+      const fromU = CATEGORIES[cat].units.find(u => u.id === fromId);
+      const toU = CATEGORIES[cat].units.find(u => u.id === toId);
+      return (v * fromU.factor) / toU.factor;
+    }
+
+    function validateAndConvert(cat, fromId, toId, raw, precision) {
+      const fromU = CATEGORIES[cat].units.find(u => u.id === fromId);
+      const toU = CATEGORIES[cat].units.find(u => u.id === toId);
+      let formula = "";
+      if (fromId === toId) formula = `1 ${fromU.symbol} = 1 ${toU.symbol}`;
+      else if (cat === "TEMPERATURE") {
+        const map = { "c->f": "Formula: °F = (°C × 9/5) + 32", "f->c": "Formula: °C = (°F − 32) × 5/9", "c->k": "Formula: K = °C + 273.15", "k->c": "Formula: °C = K − 273.15", "f->k": "Formula: K = (°F − 32) × 5/9 + 273.15", "k->f": "Formula: °F = (K − 273.15) × 9/5 + 32" };
+        formula = map[`${fromId}->${toId}`] || "";
+      } else {
+        formula = `1 ${fromU.symbol} = ${formatNumber(convertNumeric(cat, fromId, toId, 1), Math.max(precision, 4))} ${toU.symbol}`;
+      }
+
+      const trimmed = (raw || "").trim().replace(/,/g, "");
+      if (!trimmed) return { empty: true, valid: false, formatted: "0", value: 0, formula, fromU, toU };
+      if ([".", "-", "-.", "+"].includes(trimmed) || isNaN(Number(trimmed))) {
+        return { valid: false, error: "Invalid number format.", formatted: "--", formula, fromU, toU };
+      }
+      const num = Number(trimmed);
+      if (!isFinite(num)) return { valid: false, error: "Value is out of supported range.", formatted: "--", formula, fromU, toU };
+      if (cat === "TEMPERATURE") {
+        if (fromId === "c" && num < -273.15 - 1e-9) return { valid: false, error: "Celsius cannot be below absolute zero (-273.15 °C).", formatted: "--", formula, fromU, toU };
+        if (fromId === "f" && num < -459.67 - 1e-9) return { valid: false, error: "Fahrenheit cannot be below absolute zero (-459.67 °F).", formatted: "--", formula, fromU, toU };
+        if (fromId === "k" && num < -1e-9) return { valid: false, error: "Kelvin cannot be negative (minimum 0 K).", formatted: "--", formula, fromU, toU };
+      } else if (num < 0) {
+        return { valid: false, error: `${CATEGORIES[cat].name} cannot be negative.`, formatted: "--", formula, fromU, toU };
+      }
+      const out = convertNumeric(cat, fromId, toId, num);
+      return { valid: true, value: out, formatted: formatNumber(out, precision), formula, fromU, toU };
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    const Navigator = {
+      stack: [{ screen: "HOME" }],
+      push(route) { this.stack.push(route); render(); },
+      pop() { if (this.stack.length > 1) { this.stack.pop(); render(); } }
+    };
+
+    let autoSaveTimer = null;
+    let swapDeg = 0;
+
+    function render() {
+      const route = Navigator.stack[Navigator.stack.length - 1];
+      const app = document.getElementById("app");
+      if (route.screen === "HOME") renderHome(app);
+      else if (route.screen === "CONVERTER") renderConverter(app, route);
+      else if (route.screen === "OTHER") renderOther(app);
+      else if (route.screen === "FAVORITES") renderFavorites(app);
+      else if (route.screen === "HISTORY") renderHistory(app);
+      else if (route.screen === "SETTINGS") renderSettings(app);
+    }
+
+    function renderHome(app) {
+      const favs = Store.getFavorites();
+      const hist = Store.getHistory();
+      const settings = Store.getSettings();
+      app.innerHTML = `
+        <div class="hero">
+          <div class="hero-top">
+            <div class="hero-title-wrap">
+              <div class="hero-title">ConvertX</div>
+              <div class="hero-sub">Smart, precise unit conversions</div>
+            </div>
+            <button class="icon-btn" id="hdrFav" title="Favorites">★</button>
+            <button class="icon-btn" id="hdrSet" title="Settings">⚙</button>
+          </div>
+          <div class="search-box">
+            <span>🔍</span>
+            <input id="homeSearch" placeholder="Search units (e.g. Meter, Mile, Celsius, Gallon)…" />
+            <button class="clear-x" id="clrSearch" style="display:none">✕</button>
+          </div>
+        </div>
+        <div class="content">
+          <div id="searchWrap" style="display:none"></div>
+          <div id="dashWrap">
+            <div class="section-title">Core Converters</div>
+            <div class="grid-2">
+              <div class="card clickable" data-cat="LENGTH"><div class="circle-icon circle-blue">📏</div><div class="cat-name">Length</div><div class="cat-sub">m, km, cm, mm, mi, ft</div></div>
+              <div class="card clickable" data-cat="WEIGHT"><div class="circle-icon circle-cyan">⚖</div><div class="cat-name">Weight</div><div class="cat-sub">kg, g, mg, lb</div></div>
+              <div class="card clickable" data-cat="TEMPERATURE"><div class="circle-icon circle-blue">🌡</div><div class="cat-name">Temperature</div><div class="cat-sub">°C, °F, K</div></div>
+              <div class="card clickable" id="openOther"><div class="circle-icon circle-cyan">⊞</div><div class="cat-name">Other Converters</div><div class="cat-sub">Area, Volume & Speed</div></div>
+            </div>
+
+            <div class="section-title">Tools & Workspace</div>
+            <div class="grid-3">
+              <div class="card clickable tool-card" id="openFav"><div class="tool-icon" style="color:var(--gold)">★</div><div class="tool-label">Favorites</div><div class="tool-meta">${favs.length} saved</div></div>
+              <div class="card clickable tool-card" id="openHist"><div class="tool-icon" style="color:var(--blue)">↺</div><div class="tool-label">History</div><div class="tool-meta">${hist.length} items</div></div>
+              <div class="card clickable tool-card" id="openSet"><div class="tool-icon" style="color:var(--cyan-dark)">⚙</div><div class="tool-label">Settings</div><div class="tool-meta">${settings.precision} decimals</div></div>
+            </div>
+
+            <div class="section-title">
+              <span>Recent Conversions</span>
+              <button class="link-btn" id="viewAllHist">View all</button>
+            </div>
+            <div class="card">
+              ${hist.length === 0 ? `<div style="color:var(--muted);font-size:13px">No conversions yet. Pick a category above to start converting.</div>` :
+                hist.slice(0, 3).map((h, i) => `
+                  <div class="recent-row" data-idx="${i}" style="padding:8px 2px;cursor:pointer;${i < Math.min(3, hist.length) - 1 ? "border-bottom:1px solid #E4EEF9" : ""}">
+                    <span style="font-weight:700;color:var(--blue)">${CATEGORIES[h.cat].name}:</span> ${h.input} ${h.fromSym} = <strong>${h.result} ${h.toSym}</strong>
+                  </div>`).join("")}
+            </div>
+
+            <div class="apk-banner">
+              <div>
+                <div style="font-size:13px;font-weight:800;color:var(--blue-dark)">Android Native Build</div>
+                <div style="font-size:11.5px;color:var(--text-sec)">Download compiled APK</div>
+              </div>
+              <a class="apk-btn" href="app-debug.apk" download="ConvertX-app-debug.apk">⬇ app-debug.apk</a>
+            </div>
+          </div>
+        </div>`;
+
+      app.querySelectorAll("[data-cat]").forEach(el => el.onclick = () => Navigator.push({ screen: "CONVERTER", cat: el.dataset.cat }));
+      app.querySelector("#openOther").onclick = () => Navigator.push({ screen: "OTHER" });
+      app.querySelector("#openFav").onclick = () => Navigator.push({ screen: "FAVORITES" });
+      app.querySelector("#hdrFav").onclick = () => Navigator.push({ screen: "FAVORITES" });
+      app.querySelector("#openHist").onclick = () => Navigator.push({ screen: "HISTORY" });
+      app.querySelector("#viewAllHist").onclick = () => Navigator.push({ screen: "HISTORY" });
+      app.querySelector("#openSet").onclick = () => Navigator.push({ screen: "SETTINGS" });
+      app.querySelector("#hdrSet").onclick = () => Navigator.push({ screen: "SETTINGS" });
+      app.querySelectorAll(".recent-row").forEach(r => r.onclick = () => {
+        const h = hist[Number(r.dataset.idx)];
+        Navigator.push({ screen: "CONVERTER", cat: h.cat, fromId: h.fromId, toId: h.toId, input: h.input });
+      });
+
+      const searchEl = app.querySelector("#homeSearch");
+      const clrBtn = app.querySelector("#clrSearch");
+      const searchWrap = app.querySelector("#searchWrap");
+      const dashWrap = app.querySelector("#dashWrap");
+      clrBtn.onclick = () => { searchEl.value = ""; searchEl.dispatchEvent(new Event("input")); };
+      searchEl.oninput = () => {
+        const q = searchEl.value.trim().toLowerCase();
+        if (!q) { clrBtn.style.display = "none"; searchWrap.style.display = "none"; dashWrap.style.display = "block"; return; }
+        clrBtn.style.display = "inline"; searchWrap.style.display = "block"; dashWrap.style.display = "none";
+        const matches = [];
+        Object.entries(CATEGORIES).forEach(([catKey, catObj]) => {
+          catObj.units.forEach(u => {
+            if (u.name.toLowerCase().includes(q) || u.symbol.toLowerCase().includes(q) || catObj.name.toLowerCase().includes(q)) {
+              matches.push({ catKey, catName: catObj.name, u });
+            }
+          });
+        });
+        searchWrap.innerHTML = `<div class="section-title" style="color:var(--blue)">${matches.length} matching units</div>` +
+          (matches.length ? matches.map((m, idx) => `
+            <div class="list-item clickable" data-midx="${idx}">
+              <div class="list-main"><div class="list-title">${m.u.name}</div><div class="list-sub">${m.catName} Converter</div></div>
+              <span class="badge">${m.u.symbol}</span>
+            </div>`).join("") : `<div class="empty-state">No matching units found.</div>`);
+        searchWrap.querySelectorAll("[data-midx]").forEach(el => el.onclick = () => {
+          const m = matches[Number(el.dataset.midx)];
+          Navigator.push({ screen: "CONVERTER", cat: m.catKey, fromId: m.u.id });
+        });
+      };
+    }
+
+    function renderConverter(app, route) {
+      const cat = route.cat;
+      const catObj = CATEGORIES[cat];
+      let fromId = route.fromId || catObj.units[0].id;
+      let toId = route.toId || (catObj.units[1] ? catObj.units[1].id : catObj.units[0].id);
+      if (fromId === toId && catObj.units.length > 1) {
+        toId = catObj.units.find(u => u.id !== fromId).id;
+      }
+      let inputVal = route.input !== undefined ? route.input : "1";
+      let unitFilter = "";
+
+      const presets = cat === "TEMPERATURE" ? ["0", "25", "100", "-40"] : ["1", "10", "100", "1000"];
+
+      app.innerHTML = `
+        <div class="hero">
+          <div class="hero-top">
+            <button class="icon-btn" id="btnBack">←</button>
+            <div class="hero-title-wrap">
+              <div class="hero-title">${catObj.name} Converter</div>
+              <div class="hero-sub">${catObj.sub}</div>
+            </div>
+            <button class="icon-btn" id="btnFav" title="Favorite pair">☆</button>
+            <button class="icon-btn" id="btnHist" title="History">↺</button>
+          </div>
+        </div>
+        <div class="content">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="field-label" style="margin:0">Enter Value</span>
+              <button class="link-btn" id="btnClear">Clear</button>
+            </div>
+            <div class="input-row">
+              <input id="numInput" type="text" inputmode="decimal" value="${inputVal}" placeholder="0.00" />
+              <span class="badge" id="fromBadge"></span>
+            </div>
+            <div class="presets">
+              ${presets.map(p => `<button class="preset-chip" data-p="${p}">${p}</button>`).join("")}
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <div class="search-box" style="margin-top:0;margin-bottom:12px;height:38px;background:var(--bg)">
+              <span>🔍</span>
+              <input id="filterUnits" placeholder="Filter units in this category…" />
+            </div>
+            <label class="field-label">From Unit</label>
+            <div class="select-wrap"><select id="selFrom"></select></div>
+
+            <div class="swap-row">
+              <div class="line"></div>
+              <button class="swap-btn" id="btnSwap" title="Swap units">⇅</button>
+              <div class="line"></div>
+            </div>
+
+            <label class="field-label">To Unit</label>
+            <div class="select-wrap"><select id="selTo"></select></div>
+          </div>
+
+          <div class="result-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:12.5px;font-weight:700;color:#DCEEFF">Converted Result</span>
+              <span class="badge" id="toBadge" style="color:var(--blue-dark)"></span>
+            </div>
+            <div class="result-value" id="resVal">0</div>
+            <div class="formula" id="resFormula"></div>
+            <div class="err-banner" id="resErr" style="display:none"></div>
+            <div class="actions-row">
+              <button class="btn-outline-white" id="btnCopy">📋 Copy</button>
+              <button class="btn-solid-white" id="btnSaveHist">Save to History</button>
+            </div>
+          </div>
+        </div>`;
+
+      const selFrom = app.querySelector("#selFrom");
+      const selTo = app.querySelector("#selTo");
+      const numInput = app.querySelector("#numInput");
+      const resVal = app.querySelector("#resVal");
+      const resFormula = app.querySelector("#resFormula");
+      const resErr = app.querySelector("#resErr");
+      const fromBadge = app.querySelector("#fromBadge");
+      const toBadge = app.querySelector("#toBadge");
+      const btnFav = app.querySelector("#btnFav");
+
+      function populateDropdowns() {
+        const list = catObj.units.filter(u => !unitFilter || u.name.toLowerCase().includes(unitFilter) || u.symbol.toLowerCase().includes(unitFilter));
+        const usable = list.length ? list : catObj.units;
+        selFrom.innerHTML = usable.map(u => `<option value="${u.id}">${u.name} (${u.symbol})</option>`).join("");
+        selTo.innerHTML = usable.map(u => `<option value="${u.id}">${u.name} (${u.symbol})</option>`).join("");
+        selFrom.value = usable.some(u => u.id === fromId) ? fromId : usable[0].id;
+        selTo.value = usable.some(u => u.id === toId) ? toId : usable[usable.length > 1 ? 1 : 0].id;
+        fromId = selFrom.value;
+        toId = selTo.value;
+      }
+
+      function syncFavIcon() {
+        const fav = Store.isFavorite(cat, fromId, toId);
+        btnFav.textContent = fav ? "★" : "☆";
+        btnFav.style.color = fav ? "var(--gold)" : "#fff";
+      }
+
+      let latest = null;
+      function runConvert(scheduleSave) {
+        const settings = Store.getSettings();
+        const r = validateAndConvert(cat, fromId, toId, numInput.value, settings.precision);
+        latest = r;
+        fromBadge.textContent = r.fromU.symbol;
+        toBadge.textContent = r.toU.symbol;
+        resFormula.textContent = r.formula;
+        syncFavIcon();
+
+        if (r.empty) {
+          resErr.style.display = "none";
+          resVal.textContent = "0";
+          clearTimeout(autoSaveTimer);
+          return;
+        }
+        if (!r.valid) {
+          resErr.style.display = "block";
+          resErr.textContent = r.error;
+          resVal.textContent = "--";
+          clearTimeout(autoSaveTimer);
+          return;
+        }
+        resErr.style.display = "none";
+        resVal.textContent = r.formatted;
+        if (settings.animate) {
+          resVal.classList.remove("pop");
+          void resVal.offsetWidth;
+          resVal.classList.add("pop");
+        }
+        if (scheduleSave && settings.autoSave) {
+          clearTimeout(autoSaveTimer);
+          autoSaveTimer = setTimeout(() => {
+            Store.addHistory({ cat, fromId, fromSym: r.fromU.symbol, toId, toSym: r.toU.symbol, input: numInput.value.trim(), result: r.formatted });
+          }, 900);
+        }
+      }
+
+      populateDropdowns();
+      runConvert(false);
+
+      app.querySelector("#btnBack").onclick = () => Navigator.pop();
+      app.querySelector("#btnHist").onclick = () => Navigator.push({ screen: "HISTORY" });
+      app.querySelector("#btnClear").onclick = () => { numInput.value = ""; numInput.focus(); runConvert(false); };
+      app.querySelectorAll(".preset-chip").forEach(b => b.onclick = () => { numInput.value = b.dataset.p; runConvert(true); });
+      numInput.oninput = () => runConvert(true);
+      app.querySelector("#filterUnits").oninput = e => { unitFilter = e.target.value.trim().toLowerCase(); populateDropdowns(); runConvert(false); };
+      selFrom.onchange = () => { fromId = selFrom.value; runConvert(true); };
+      selTo.onchange = () => { toId = selTo.value; runConvert(true); };
+      app.querySelector("#btnSwap").onclick = (e) => {
+        swapDeg += 180;
+        e.currentTarget.style.transform = `rotate(${swapDeg}deg)`;
+        const tmp = fromId; fromId = toId; toId = tmp;
+        selFrom.value = fromId; selTo.value = toId;
+        runConvert(true);
+      };
+      btnFav.onclick = () => {
+        const added = Store.toggleFavorite(cat, latest.fromU, latest.toU);
+        syncFavIcon();
+        showToast(added ? "Added to favorites" : "Removed from favorites");
+      };
+      app.querySelector("#btnCopy").onclick = async () => {
+        if (!latest || !latest.valid) return showToast("Nothing valid to copy yet.");
+        const txt = `${latest.formatted} ${latest.toU.symbol}`;
+        try { await navigator.clipboard.writeText(txt); } catch (_) {}
+        showToast(`Copied: ${txt}`);
+      };
+      app.querySelector("#btnSaveHist").onclick = () => {
+        if (!latest || !latest.valid) return showToast("Enter a valid value first.");
+        Store.addHistory({ cat, fromId, fromSym: latest.fromU.symbol, toId, toSym: latest.toU.symbol, input: numInput.value.trim(), result: latest.formatted });
+        showToast("Saved to conversion history");
+      };
+    }
+
+    function renderOther(app) {
+      app.innerHTML = `
+        <div class="hero">
+          <div class="hero-top">
+            <button class="icon-btn" id="btnBack">←</button>
+            <div class="hero-title-wrap">
+              <div class="hero-title">Other Converters</div>
+              <div class="hero-sub">Area, Volume, and Speed</div>
+            </div>
+          </div>
+          <div class="search-box">
+            <span>🔍</span>
+            <input id="otherSearch" placeholder="Search Area, Volume, or Speed units…" />
+          </div>
+        </div>
+        <div class="content">
+          <div id="otherMatches" style="margin-bottom:12px"></div>
+          ${["AREA", "VOLUME", "SPEED"].map(k => `
+            <div class="list-item clickable" data-cat="${k}" style="padding:16px">
+              <div class="circle-icon ${k === "VOLUME" ? "circle-cyan" : "circle-blue"}">${k === "AREA" ? "◰" : k === "VOLUME" ? "🧪" : "⚡"}</div>
+              <div class="list-main">
+                <div class="list-title" style="margin:0;font-size:17px">${CATEGORIES[k].name}</div>
+                <div class="list-sub">${CATEGORIES[k].sub}</div>
+              </div>
+              <span class="badge">Open</span>
+            </div>`).join("")}
+        </div>`;
+
+      app.querySelector("#btnBack").onclick = () => Navigator.pop();
+      app.querySelectorAll("[data-cat]").forEach(el => el.onclick = () => Navigator.push({ screen: "CONVERTER", cat: el.dataset.cat }));
+      const otherSearch = app.querySelector("#otherSearch");
+      const otherMatches = app.querySelector("#otherMatches");
+      otherSearch.oninput = () => {
+        const q = otherSearch.value.trim().toLowerCase();
+        if (!q) { otherMatches.innerHTML = ""; return; }
+        const matches = [];
+        ["AREA", "VOLUME", "SPEED"].forEach(k => {
+          CATEGORIES[k].units.forEach(u => {
+            if (u.name.toLowerCase().includes(q) || u.symbol.toLowerCase().includes(q) || CATEGORIES[k].name.toLowerCase().includes(q)) {
+              matches.push({ k, u });
+            }
+          });
+        });
+        otherMatches.innerHTML = matches.map((m, i) => `
+          <div class="list-item clickable" data-om="${i}">
+            <div class="list-main"><div class="list-title">${m.u.name}</div><div class="list-sub">${CATEGORIES[m.k].name} Converter</div></div>
+            <span class="badge">${m.u.symbol}</span>
+          </div>`).join("");
+        otherMatches.querySelectorAll("[data-om]").forEach(el => el.onclick = () => {
+          const m = matches[Number(el.dataset.om)];
+          Navigator.push({ screen: "CONVERTER", cat: m.k, fromId: m.u.id });
+        });
+      };
+    }
+
+    function renderFavorites(app) {
+      const list = Store.getFavorites();
+      app.innerHTML = `
+        <div class="hero">
+          <div class="hero-top">
+            <button class="icon-btn" id="btnBack">←</button>
+            <div class="hero-title-wrap"><div class="hero-title">Favorites</div><div class="hero-sub">Your pinned unit pairs</div></div>
+            <button class="link-btn" style="color:#fff" id="clrFavs">Clear All</button>
+          </div>
+        </div>
+        <div class="content">
+          ${list.length === 0 ? `<div class="empty-state"><div class="big">★</div><div style="font-weight:700;color:var(--text)">No Favorite Pairs Yet</div><p style="margin-top:6px;font-size:13px">Tap the star icon inside any converter screen to pin frequent pairs here.</p></div>` :
+            list.map((f, i) => `
+              <div class="list-item clickable" data-f="${i}">
+                <span style="font-size:22px;color:var(--gold)">★</span>
+                <div class="list-main">
+                  <span class="badge">${CATEGORIES[f.cat].name}</span>
+                  <div class="list-title">${f.fromName} (${f.fromSym}) → ${f.toName} (${f.toSym})</div>
+                </div>
+                <button class="mini-btn del" data-del="${i}">Remove</button>
+              </div>`).join("")}
+        </div>`;
+      app.querySelector("#btnBack").onclick = () => Navigator.pop();
+      app.querySelector("#clrFavs").onclick = () => { Store.saveFavorites([]); renderFavorites(app); };
+      app.querySelectorAll("[data-f]").forEach(el => el.onclick = (e) => {
+        if (e.target.dataset.del !== undefined) return;
+        const f = list[Number(el.dataset.f)];
+        Navigator.push({ screen: "CONVERTER", cat: f.cat, fromId: f.fromId, toId: f.toId });
+      });
+      app.querySelectorAll("[data-del]").forEach(el => el.onclick = () => {
+        list.splice(Number(el.dataset.del), 1); Store.saveFavorites(list); renderFavorites(app); showToast("Removed from favorites");
+      });
+    }
+
+    function renderHistory(app) {
+      const list = Store.getHistory();
+      app.innerHTML = `
+        <div class="hero">
+          <div class="hero-top">
+            <button class="icon-btn" id="btnBack">←</button>
+            <div class="hero-title-wrap"><div class="hero-title">History</div><div class="hero-sub">Saved in local storage</div></div>
+            <button class="link-btn" style="color:#fff" id="clrHist">Clear All</button>
+          </div>
+        </div>
+        <div class="content">
+          ${list.length === 0 ? `<div class="empty-state"><div class="big">↺</div><div style="font-weight:700;color:var(--text)">No Conversion History</div><p style="margin-top:6px;font-size:13px">Your calculated conversions will appear here.</p></div>` :
+            list.map((h, i) => `
+              <div class="list-item clickable" data-h="${i}">
+                <div class="list-main">
+                  <span class="badge">${CATEGORIES[h.cat].name}</span>
+                  <span style="font-size:11px;color:var(--muted);margin-left:6px">${new Date(h.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span>
+                  <div class="list-title">${h.input} ${h.fromSym} = ${h.result} ${h.toSym}</div>
+                </div>
+                <button class="mini-btn" data-copy="${i}">Copy</button>
+                <button class="mini-btn del" data-del="${i}">✕</button>
+              </div>`).join("")}
+        </div>`;
+      app.querySelector("#btnBack").onclick = () => Navigator.pop();
+      app.querySelector("#clrHist").onclick = () => { Store.saveHistory([]); renderHistory(app); };
+      app.querySelectorAll("[data-h]").forEach(el => el.onclick = (e) => {
+        if (e.target.dataset.copy !== undefined || e.target.dataset.del !== undefined) return;
+        const h = list[Number(el.dataset.h)];
+        Navigator.push({ screen: "CONVERTER", cat: h.cat, fromId: h.fromId, toId: h.toId, input: h.input });
+      });
+      app.querySelectorAll("[data-copy]").forEach(el => el.onclick = async () => {
+        const h = list[Number(el.dataset.copy)];
+        const txt = `${h.input} ${h.fromSym} = ${h.result} ${h.toSym}`;
+        try { await navigator.clipboard.writeText(txt); } catch (_) {}
+        showToast("Copied result to clipboard");
+      });
+      app.querySelectorAll("[data-del]").forEach(el => el.onclick = () => {
+        list.splice(Number(el.dataset.del), 1); Store.saveHistory(list); renderHistory(app);
+      });
+    }
+
+    function renderSettings(app) {
+      const s = Store.getSettings();
+      app.innerHTML = `
+        <div class="hero">
+          <div class="hero-top">
+            <button class="icon-btn" id="btnBack">←</button>
+            <div class="hero-title-wrap"><div class="hero-title">Settings</div><div class="hero-sub">Preferences & precision</div></div>
+          </div>
+        </div>
+        <div class="content">
+          <div class="card">
+            <div style="font-size:15.5px;font-weight:700">Decimal Precision</div>
+            <div style="font-size:12.5px;color:var(--text-sec);margin-top:3px">Maximum decimal places shown in results</div>
+            <div class="radio-row">
+              ${[2, 4, 6, 8].map(p => `<button class="radio-pill ${s.precision === p ? "active" : ""}" data-prec="${p}">${p} dec</button>`).join("")}
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <div class="switch-row">
+              <div><div style="font-size:14.5px;font-weight:700">Auto-Save History</div><div style="font-size:12px;color:var(--text-sec)">Automatically save completed conversions</div></div>
+              <input type="checkbox" id="chkAutoSave" ${s.autoSave ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--blue)" />
+            </div>
+            <div style="height:1px;background:#E4EEF9;margin:8px 0"></div>
+            <div class="switch-row">
+              <div><div style="font-size:14.5px;font-weight:700">Animated Result Display</div><div style="font-size:12px;color:var(--text-sec)">Smoothly animate result transitions</div></div>
+              <input type="checkbox" id="chkAnimate" ${s.animate ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--cyan-dark)" />
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <div style="font-size:15.5px;font-weight:700;margin-bottom:10px">Storage Management</div>
+            <button class="mini-btn" id="clrHistSet" style="width:100%;padding:11px;margin-bottom:8px">Clear Conversion History</button>
+            <button class="mini-btn" id="clrFavSet" style="width:100%;padding:11px;background:var(--ice-cyan);color:var(--cyan-dark)">Clear Saved Favorites</button>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <div style="font-size:15.5px;font-weight:700">About ConvertX</div>
+            <div style="font-size:12.5px;color:var(--text-sec);margin-top:5px">ConvertX v1.0.0 — Precision Android unit converter built with Java, XML, and SharedPreferences (interactive browser preview).</div>
+          </div>
+        </div>`;
+
+      app.querySelector("#btnBack").onclick = () => Navigator.pop();
+      app.querySelectorAll("[data-prec]").forEach(b => b.onclick = () => {
+        s.precision = Number(b.dataset.prec); Store.saveSettings(s); renderSettings(app);
+      });
+      app.querySelector("#chkAutoSave").onchange = e => { s.autoSave = e.target.checked; Store.saveSettings(s); };
+      app.querySelector("#chkAnimate").onchange = e => { s.animate = e.target.checked; Store.saveSettings(s); };
+      app.querySelector("#clrHistSet").onclick = () => { Store.saveHistory([]); showToast("Conversion history cleared."); };
+      app.querySelector("#clrFavSet").onclick = () => { Store.saveFavorites([]); showToast("Favorites cleared."); };
+    }
+
+    render();
+  </script>
+</body>
+</html>
